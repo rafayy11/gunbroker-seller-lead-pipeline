@@ -11,13 +11,14 @@ APOLLO_SEARCH_KEY  = os.getenv("APOLLO_SEARCH_KEY")
 APOLLO_ENRICH_KEY  = os.getenv("APOLLO_ENRICH_KEY")
 INSTANTLY_KEY      = os.getenv("INSTANTLY_KEY")
 
-# Vibe Prospecting / Explorium
+# Vibe Prospecting / Explorium. VIBE_API_KEY_N is accepted as a legacy alias
+# because older local templates used that name.
 VIBE_KEYS = [
-    os.getenv("VIBE_KEY_1"),
-    os.getenv("VIBE_KEY_2"),
-    os.getenv("VIBE_KEY_3"),
-    os.getenv("VIBE_KEY_4"),
-    os.getenv("VIBE_KEY_5"),
+    os.getenv("VIBE_KEY_1") or os.getenv("VIBE_API_KEY_1"),
+    os.getenv("VIBE_KEY_2") or os.getenv("VIBE_API_KEY_2"),
+    os.getenv("VIBE_KEY_3") or os.getenv("VIBE_API_KEY_3"),
+    os.getenv("VIBE_KEY_4") or os.getenv("VIBE_API_KEY_4"),
+    os.getenv("VIBE_KEY_5") or os.getenv("VIBE_API_KEY_5"),
 ]
 
 # ─── Thresholds & Segments ───────────────────────────────────────────────────

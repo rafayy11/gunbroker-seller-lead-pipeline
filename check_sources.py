@@ -3,15 +3,22 @@ import csv
 import json
 from pathlib import Path
 
-rows = list(csv.DictReader(open('intermediate/enriched_stores.csv')))
+ENRICHED = Path('intermediate/enriched_stores.csv')
 
 # Check for Apollo API key
 try:
     from pipeline.config import APOLLO_SEARCH_KEY, APOLLO_ENRICH_KEY
     print(f"APOLLO_SEARCH_KEY present: {bool(APOLLO_SEARCH_KEY)}")
     print(f"APOLLO_ENRICH_KEY present:  {bool(APOLLO_ENRICH_KEY)}")
-except:
+except Exception:
     print("Could not load Apollo keys from config")
+
+if not ENRICHED.exists():
+    print(f"\nNo generated enrichment file found at {ENRICHED}.")
+    print("Run pipeline/phase5_enricher.py before checking email sources.")
+    raise SystemExit(0)
+
+rows = list(csv.DictReader(open(ENRICHED, newline='', encoding='utf-8')))
 
 # Check email sources from CSV
 enriched = [r for r in rows if r['email_type'] == 'enriched']

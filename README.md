@@ -4,6 +4,8 @@ Python ETL pipeline for building a B2B lead dataset from GunBroker seller/store 
 
 This repository intentionally excludes real scraped data, `.env` files, API caches, checkpoints, logs, browser state, and generated output files.
 
+For setup, live-run requirements, manual Cloudflare handling, API keys, and Vibe key rotation, see [docs/user_guide.md](docs/user_guide.md).
+
 ## What It Does
 
 The pipeline starts from public GunBroker seller/store pages and turns raw marketplace seller records into cleaned lead lists:
@@ -25,6 +27,7 @@ The pipeline starts from public GunBroker seller/store pages and turns raw marke
 - `pipeline/review_server.py`: starts a local manual-review UI for confirming uncertain domain matches.
 - `pipeline/auto_confirm.py`: promotes strict high-confidence domain matches without manual review.
 - `pipeline/revalidate_high.py`: re-checks previously high-confidence domains under stricter rules.
+- `pipeline/phase5_vibe_instantly_enricher.py`: optional extended contact enrichment using Instantly and round-robin Vibe/Explorium keys.
 
 ## Pipeline Flow
 
@@ -38,6 +41,8 @@ Important behavior:
 - Adds retry and delay logic.
 - Saves progress so the crawl can resume.
 - Produces fields such as `store_name`, `store_slug`, `seller_id`, and `store_url`.
+
+Live note: a small request test from this environment reached `stores.gunbroker.com` but received HTTP 403 Forbidden. A clean IP or US VPN endpoint is required before a full Phase 1 run.
 
 ### Phase 2: Listing Count Scrape
 
@@ -117,6 +122,8 @@ It can:
 
 `pipeline/phase5_vibe_instantly_enricher.py` extends the same idea with Instantly and Vibe/Explorium enrichment.
 
+Vibe/Explorium keys are read from `VIBE_KEY_1` through `VIBE_KEY_5` and rotated in round-robin order by the extended enricher.
+
 Output:
 
 - `intermediate/enriched_stores.csv`.
@@ -168,7 +175,25 @@ Do not commit:
 
 Use `.env.example` as the safe template.
 
+## Validation
+
+Safe checks run on this public repo:
+
+```bash
+python3 scraper_phase2.py --help
+python3 pipeline/run_pipeline.py --help
+python3 check_sources.py
+python3 -m compileall -q scraper_phase1.py scraper_phase2.py check_sources.py show_results.py pipeline
+```
+
+Live check attempted:
+
+```bash
+python3 -c "import scraper_phase1 as s; total=s.get_total_pages(); sellers=s.scrape_seller_list_page(1); print(total, len(sellers))"
+```
+
+The live request required network access outside the sandbox and then returned HTTP 403 from `stores.gunbroker.com`. Phase 2 was not run end-to-end because it requires a Phase 1 CSV, a headed browser, a US VPN, and manual Cloudflare handling.
+
 ## CV Summary
 
 Built a Python ETL pipeline that scrapes GunBroker seller/store data, normalizes duplicate marketplace sellers, discovers and verifies official business domains, enriches decision-maker contacts using multiple APIs and website scraping, and exports volume-segmented B2B lead lists for outreach.
-
